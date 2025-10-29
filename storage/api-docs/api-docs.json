@@ -1,21 +1,21 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Web2Wave API",
-        "description": "Simple API (Laravel + PostgreSQL)",
+        "title": "Web2Wave Quiz API",
+        "description": "API for managing quizzes and running quiz sessions",
         "version": "1.0.0"
     },
     "servers": [
         {
             "url": "/",
-            "description": "Local"
+            "description": "Base server"
         }
     ],
     "paths": {
         "/api/ping": {
             "get": {
                 "tags": [
-                    "Health"
+                    "Test"
                 ],
                 "summary": "Health check",
                 "operationId": "e7c73cf4dcf318b3f77f8a6ec64208d0",
@@ -38,12 +38,1240 @@
                     }
                 }
             }
+        },
+        "/api/admin/questions/{question}/choices": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Create a choice",
+                "description": "Create a new choice for a question",
+                "operationId": "b2f9a93598c5f4649ef9977117e30f88",
+                "parameters": [
+                    {
+                        "name": "question",
+                        "in": "path",
+                        "description": "Question ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "label",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "example": "iOS"
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "example": "ios"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "image_url": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "icon": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Choice created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Choice"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/choices/{choice}": {
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Delete a choice",
+                "description": "Delete a choice",
+                "operationId": "c600f490bcd78b8d6f15254df8664f0d",
+                "parameters": [
+                    {
+                        "name": "choice",
+                        "in": "path",
+                        "description": "Choice ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted successfully"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Update a choice",
+                "description": "Update an existing choice",
+                "operationId": "a71c512111108b96cb8504291f05c1e0",
+                "parameters": [
+                    {
+                        "name": "choice",
+                        "in": "path",
+                        "description": "Choice ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "example": "Android"
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "example": "android"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "image_url": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "icon": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Choice updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Choice"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/questions/{question}/choices/reorder": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Reorder question choices",
+                "description": "Reorder choices within a question\n\nAccepts either:\n- {\"order\":[3,1,2]} (simple array of choice IDs)\n- {\"items\":[{\"id\":3,\"position\":1},{\"id\":1,\"position\":2}]}",
+                "operationId": "d1692494d4d1fa255392c0f68a0cad58",
+                "parameters": [
+                    {
+                        "name": "question",
+                        "in": "path",
+                        "description": "Question ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "required": [
+                                            "order"
+                                        ],
+                                        "properties": {
+                                            "order": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "required": [
+                                            "items"
+                                        ],
+                                        "properties": {
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "required": [
+                                                        "id",
+                                                        "position"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "position": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Reordered successfully"
+                    }
+                }
+            }
+        },
+        "/api/admin/quizzes": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "List quizzes",
+                "description": "List quizzes (with optional is_active filter & pagination)",
+                "operationId": "35f197bbcfcc2889836aed7b8fbd2058",
+                "parameters": [
+                    {
+                        "name": "is_active",
+                        "in": "query",
+                        "description": "Filter by active flag (true/false)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "nullable": true
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number (1..)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page (max 100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Quiz"
+                                            }
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Create quiz",
+                "description": "Create a quiz",
+                "operationId": "6fd85e305c1776e31e19d9c1241670d1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "title",
+                                    "slug"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Onboarding Quiz"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "onboarding"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Quiz"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/quizzes/{quiz}": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Show quiz with nested structure",
+                "description": "Show a quiz (with nested sections -> questions -> choices)",
+                "operationId": "561242dddc9a5c3386cca15137e59250",
+                "parameters": [
+                    {
+                        "name": "quiz",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Quiz"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Delete quiz",
+                "description": "Delete a quiz",
+                "operationId": "7ff59d89482078292cce3f145b636923",
+                "parameters": [
+                    {
+                        "name": "quiz",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Update quiz",
+                "description": "Update a quiz",
+                "operationId": "0faf42417d5ab3da27de53df846c013c",
+                "parameters": [
+                    {
+                        "name": "quiz",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Onboarding v2"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "onboarding"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Quiz"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/quizzes/{slug}/begin": {
+            "post": {
+                "tags": [
+                    "Run"
+                ],
+                "summary": "Create or fetch a submission",
+                "description": "Begin a quiz session",
+                "operationId": "2d38ab95bb06356cac82ee56c400f3fa",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "session_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Submission info",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BeginResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/quizzes/{slug}/step/{index}": {
+            "get": {
+                "tags": [
+                    "Run"
+                ],
+                "summary": "Fetch step payload",
+                "description": "Get a quiz step",
+                "operationId": "eabf2288ea2d1a7c457e245c393cc5cf",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "index",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Step payload",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StepResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/quizzes/{quiz}/sections": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Create section",
+                "description": "Create a section for a quiz",
+                "operationId": "0ad525a9ff946564f7f48503bf425438",
+                "parameters": [
+                    {
+                        "name": "quiz",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Basics"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Section"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/sections/{section}": {
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Delete section",
+                "description": "Delete a section",
+                "operationId": "116eda67c9e4492ad7e26aeebf112a39",
+                "parameters": [
+                    {
+                        "name": "section",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Update section",
+                "description": "Update a section",
+                "operationId": "51c53a2706a823a53cb60748697ca995",
+                "parameters": [
+                    {
+                        "name": "section",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Basics (v2)"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "example": 2,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Section"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/quizzes/{quiz}/sections/reorder": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Reorder sections",
+                "description": "Reorder sections of a quiz\n\nAccepts either:\n- {\"order\":[3,1,2]}  // IDs in desired order (1-based positions assigned)\n- {\"items\":[{\"id\":3,\"position\":1},{\"id\":1,\"position\":2}]}",
+                "operationId": "dda5fa23154da494e8fda8993153f5e3",
+                "parameters": [
+                    {
+                        "name": "quiz",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "required": [
+                                            "order"
+                                        ],
+                                        "properties": {
+                                            "order": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "integer"
+                                                },
+                                                "example": [
+                                                    3,
+                                                    1,
+                                                    2
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "required": [
+                                            "items"
+                                        ],
+                                        "properties": {
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "required": [
+                                                        "id",
+                                                        "position"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "position": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Reordered"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Quiz": {
+                "required": [
+                    "id",
+                    "title",
+                    "slug",
+                    "is_active"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Section"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Section": {
+                "required": [
+                    "id",
+                    "quiz_id",
+                    "title",
+                    "position"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "quiz_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "questions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Question"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Question": {
+                "required": [
+                    "id",
+                    "section_id",
+                    "title",
+                    "type",
+                    "position"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "section_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "info",
+                            "input",
+                            "single_choice",
+                            "multi_choice"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "icon": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "button_label": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "auto_advance": {
+                        "type": "boolean"
+                    },
+                    "is_required": {
+                        "type": "boolean"
+                    },
+                    "skippable": {
+                        "type": "boolean"
+                    },
+                    "back_enabled": {
+                        "type": "boolean"
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "question_choices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Choice": {
+                "required": [
+                    "id",
+                    "question_id",
+                    "label",
+                    "value",
+                    "position"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "question_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "icon": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "position": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Submission": {
+                "required": [
+                    "id",
+                    "quiz_id",
+                    "session_id",
+                    "current_index"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "quiz_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "current_index": {
+                        "type": "integer"
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Answer": {
+                "required": [
+                    "id",
+                    "submission_id",
+                    "question_id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "submission_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "question_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "value_text": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "value_json": {
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "is_skipped": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "StepResponse": {
+                "required": [
+                    "data",
+                    "meta",
+                    "ui"
+                ],
+                "properties": {
+                    "data": {
+                        "required": [
+                            "section_title",
+                            "question"
+                        ],
+                        "properties": {
+                            "section_title": {
+                                "type": "string"
+                            },
+                            "question": {
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "format": "int64"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "info",
+                                            "input",
+                                            "single_choice",
+                                            "multi_choice"
+                                        ]
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "image_url": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "icon": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "button_label": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "choices": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/Choice"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "required": [
+                            "total",
+                            "index",
+                            "progress"
+                        ],
+                        "properties": {
+                            "total": {
+                                "type": "integer"
+                            },
+                            "index": {
+                                "type": "integer"
+                            },
+                            "progress": {
+                                "type": "integer"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "ui": {
+                        "required": [
+                            "auto_advance",
+                            "skippable",
+                            "back_enabled"
+                        ],
+                        "properties": {
+                            "auto_advance": {
+                                "type": "boolean"
+                            },
+                            "skippable": {
+                                "type": "boolean"
+                            },
+                            "back_enabled": {
+                                "type": "boolean"
+                            },
+                            "button_label": {
+                                "type": "string",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "BeginResponse": {
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "required": [
+                            "submission_id",
+                            "total_steps",
+                            "current_index",
+                            "session_id"
+                        ],
+                        "properties": {
+                            "submission_id": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "total_steps": {
+                                "type": "integer"
+                            },
+                            "current_index": {
+                                "type": "integer"
+                            },
+                            "session_id": {
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            }
         }
     },
     "tags": [
         {
-            "name": "Health",
-            "description": "Health"
+            "name": "Admin",
+            "description": "Admin CRUD endpoints"
+        },
+        {
+            "name": "Run",
+            "description": "Public quiz runner endpoints"
+        },
+        {
+            "name": "Test",
+            "description": "Test"
         }
     ]
 }
